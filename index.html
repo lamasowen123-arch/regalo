@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para vos — Cassette y Girasoles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --crema: #fbf7f0;
+      --papel: #f4ece0;
+      --tinta: #2f2a26;
+      --salvia: #8ca080;
+      --salvia-oscuro: #627558;
+      --girasol: #ebb328;
+      --rosa: #d99b96;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', sans-serif;
+      background-color: var(--crema);
+      color: var(--tinta);
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 10% 8%, rgba(217, 155, 150, 0.16), transparent 34%),
+        radial-gradient(circle at 90% 14%, rgba(140, 160, 128, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(235, 179, 40, 0.14), transparent 45%);
+    }
+
+    .font-serif-elegante { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .font-mano { font-family: 'Caveat', cursive; }
+
+    @keyframes girarCarrete {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .carrete-girando {
+      animation: girarCarrete 2.1s linear infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .carrete-pausado { animation-play-state: paused; }
+
+    @keyframes vibrarCassette {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      25% { transform: translateY(-1.2px) rotate(-0.35deg); }
+      75% { transform: translateY(1px) rotate(0.35deg); }
+    }
+    .cassette-sonando {
+      animation: vibrarCassette 0.42s ease-in-out infinite;
+    }
+
+    @keyframes pulsoLed {
+      0%, 100% { opacity: 1; box-shadow: 0 0 10px #ff5a5f; }
+      50% { opacity: 0.45; box-shadow: 0 0 4px #ff5a5f; }
+    }
+
+    @keyframes barraEq {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+
+    @keyframes flotarSuave {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    .sobre-flotando { animation: flotarSuave 3.2s ease-in-out infinite; }
+
+    @keyframes balanceoRamo {
+      0%, 100% { transform: rotate(-1.2deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+    .bouquet-sway { transform-origin: 150px 235px; animation: balanceoRamo 5.6s ease-in-out infinite; }
+
+    @keyframes caerFlor {
+      0% { transform: translate3d(var(--dx, 0px), -10vh, 0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.95; }
+      88% { opacity: 0.9; }
+      100% { transform: translate3d(calc(var(--dx, 0px) * -1.4), 108vh, 0) rotate(540deg); opacity: 0; }
+    }
+
+    .flor-lluvia {
+      position: fixed;
+      top: -60px;
+      pointer-events: none;
+      z-index: 60;
+      animation: caerFlor var(--dur, 6s) linear var(--delay, 0s) forwards;
+    }
+
+    .tarjeta-papel {
+      background: var(--papel);
+      border: 1px solid rgba(154, 126, 82, 0.28);
+      box-shadow: 0 14px 34px rgba(68, 54, 38, 0.09);
+      border-radius: 18px;
+    }
+
+    .washi-tape { position: relative; }
+    .washi-tape::before {
+      content: "";
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2.5deg);
+      width: 96px;
+      height: 22px;
+      background: rgba(140, 160, 128, 0.52);
+      border-left: 2px dashed rgba(255, 255, 255, 0.45);
+      border-right: 2px dashed rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(2px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    #intro-sobre {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 40%, #fffdf9 0%, #f3eadc 70%, #e8dcc8 100%);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    #intro-sobre.oculto {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .btn-abrir {
+      margin-top: 28px;
+      padding: 14px 34px;
+      border: none;
+      border-radius: 999px;
+      background: var(--salvia-oscuro);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(98, 117, 88, 0.32);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .btn-abrir:hover { transform: translateY(-2px); background: #4f6046; }
+
+    .contenedor {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 20px 84px;
+    }
+
+    header { text-align: center; margin-bottom: 34px; }
+    header h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight: 600; color: var(--tinta); }
+    header p { margin: 8px 0 0; color: #6b6056; font-size: 1rem; }
+
+    .barra-ambiente {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(140, 160, 128, 0.35);
+      font-size: 0.9rem;
+    }
+    .barra-ambiente button {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      background: var(--salvia);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .grilla-principal {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .grilla-principal { grid-template-columns: 1fr; } }
+
+    .cassette-card { padding: 24px; }
+    .cassette-cuerpo {
+      background: linear-gradient(145deg, #9db191, #7d9371);
+      border-radius: 22px;
+      padding: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.4), 0 12px 26px rgba(72, 88, 63, 0.22);
+    }
+    .cassette-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .led-cassette {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #8a7f76;
+      transition: background 0.25s ease;
+    }
+    .cassette-sonando .led-cassette {
+      background: #ff5a5f;
+      animation: pulsoLed 1.1s ease-in-out infinite;
+    }
+
+    .cassette-etiqueta {
+      background: #fbf7f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      border-left: 8px solid var(--girasol);
+    }
+    .cassette-ventana {
+      margin-top: 14px;
+      background: #2f2c29;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ecualizador {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 18px;
+    }
+    .ecualizador span {
+      width: 4px;
+      height: 100%;
+      border-radius: 999px;
+      background: #ebb328;
+      transform: scaleY(0.25);
+      transform-origin: bottom;
+      transition: opacity 0.2s ease;
+    }
+    .cassette-sonando .ecualizador span {
+      animation: barraEq 0.75s ease-in-out infinite;
+    }
+    .ecualizador span:nth-child(2) { animation-delay: 0.12s; }
+    .ecualizador span:nth-child(3) { animation-delay: 0.24s; }
+    .ecualizador span:nth-child(4) { animation-delay: 0.36s; }
+    .ecualizador span:nth-child(5) { animation-delay: 0.18s; }
+    .ecualizador span:nth-child(6) { animation-delay: 0.08s; }
+
+    .barra-progreso-wrap {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .barra-progreso {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(47, 42, 38, 0.14);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .barra-progreso-relleno {
+      height: 100%;
+      width: 0%;
+      background: var(--salvia-oscuro);
+      transition: width 0.15s linear;
+    }
+
+    .controles-cassette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+    .btn-play {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 999px;
+      background: var(--tinta);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lista-temas {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 560px) { .lista-temas { grid-template-columns: 1fr; } }
+    .tema-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(98, 117, 88, 0.25);
+      background: rgba(255, 255, 255, 0.72);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tema-btn.activo {
+      background: var(--salvia-oscuro);
+      color: #fff;
+      border-color: var(--salvia-oscuro);
+    }
+    .tema-btn small { display: block; opacity: 0.78; }
+
+    .nota-card {
+      padding: 28px 26px;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .nota-texto {
+      font-size: 1.85rem;
+      line-height: 1.28;
+      margin: 12px 0;
+      color: #2f2a26;
+    }
+
+    .seccion-flores {
+      margin-top: 32px;
+      padding: 30px 24px;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 780px) { .seccion-flores { grid-template-columns: 1fr; text-align: center; } }
+    .frase-girasol {
+      font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+      line-height: 1.25;
+      color: #3d3326;
+      margin: 0;
+    }
+
+    .album-seccion { margin-top: 36px; }
+    .album-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .btn-subir {
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--salvia-oscuro);
+      background: #fff;
+      color: var(--salvia-oscuro);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .grilla-album {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+      gap: 22px;
+    }
+    .polaroid {
+      background: #fff;
+      padding: 12px 12px 18px;
+      border-radius: 6px;
+      box-shadow: 0 12px 24px rgba(47, 42, 38, 0.11);
+      cursor: pointer;
+      transition: transform 0.25s ease;
+    }
+    .polaroid:hover { transform: translateY(-4px) rotate(0deg) !important; }
+    .polaroid-marco {
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      background: #efe7da;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .polaroid-marco img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .polaroid-teamo {
+      margin-top: 12px;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.85rem;
+      color: #8f3d47;
+    }
+  </style>
+</head>
+<body>
+  <div id="intro-sobre">
+    <div class="sobre-flotando" aria-hidden="true">
+      <svg width="210" height="150" viewBox="0 0 210 150">
+        <rect x="12" y="28" width="186" height="110" rx="14" fill="#f7efe2" stroke="#8ca080" stroke-width="3" />
+        <polygon points="12,28 105,94 198,28" fill="#e8dcc8" stroke="#8ca080" stroke-width="3" />
+        <circle cx="105" cy="86" r="18" fill="#b84a55" />
+        <path d="M105 95 C95 87 91 81 96 77 C100 74 103 78 105 81 C107 78 110 74 114 77 C119 81 115 87 105 95 Z" fill="#fff6eb" />
+      </svg>
+    </div>
+    <h2 class="font-serif-elegante" style="font-size:2.3rem;margin:14px 0 6px;">Tengo algo para vos</h2>
+    <p style="margin:0;color:#65594d;">Tocá para abrir y llenar todo de flores</p>
+    <button class="btn-abrir" id="btn-abrir-sobre">Abrir carta</button>
+  </div>
+
+  <main class="contenedor">
+    <header>
+      <h1 class="font-serif-elegante">Nuestro Cassette</h1>
+      <p>Cuatro canciones, nuestras notitas, girasoles y fotos.</p>
+      <div class="barra-ambiente">
+        <span>Música de ambiente:</span>
+        <button id="btn-ambiente" type="button">Activar</button>
+        <span id="estado-ambiente" style="color:#65594d;">Pausada</span>
+      </div>
+    </header>
+
+    <section class="grilla-principal">
+      <div class="tarjeta-papel cassette-card">
+        <div class="cassette-cuerpo" id="cassette-cuerpo">
+          <div class="cassette-top">
+            <span style="font-size:0.75rem;font-weight:700;letter-spacing:0.12em;color:#f7f4ec;">LADO A · STEREO</span>
+            <span class="led-cassette" title="Indicador de reproducción"></span>
+          </div>
+
+          <div class="cassette-etiqueta">
+            <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.12em;color:#627558;font-weight:700;">Mixtape</div>
+            <div id="titulo-tema" class="font-serif-elegante" style="font-size:1.65rem;font-weight:600;">Party in the U.S.A.</div>
+            <div id="artista-tema" style="font-size:0.95rem;color:#5d5349;">Miley Cyrus</div>
+          </div>
+
+          <div class="cassette-ventana">
+            <svg width="268" height="86" viewBox="0 0 268 86">
+              <rect x="4" y="4" width="260" height="78" rx="10" fill="#1e1b18" stroke="#56504a" stroke-width="2" />
+              <!-- Cinta dinámica izquierda/derecha -->
+              <circle id="cinta-izq" cx="76" cy="43" r="28" fill="#3a261b" opacity="0.92" />
+              <circle id="cinta-der" cx="192" cy="43" r="17" fill="#3a261b" opacity="0.92" />
+              <!-- Carrete izquierdo -->
+              <g class="carrete-girando carrete-pausado" id="carrete-izq">
+                <circle cx="76" cy="43" r="16" fill="#5b3a29" stroke="#d8c3a5" stroke-width="2.5" />
+                <circle cx="76" cy="43" r="7" fill="#fbf7f0" />
+                <line x1="76" y1="27" x2="76" y2="36" stroke="#fbf7f0" stroke-width="2.5" />
+                <line x1="76" y1="50" x2="76" y2="59" stroke="#fbf7f0" stroke-width="2.5" />
+                <line x1="60" y1="43" x2="69" y2="43" stroke="#fbf7f0" stroke-width="2.5" />
+                <line x1="83" y1="43" x2="92" y2="43" stroke="#fbf7f0" stroke-width="2.5" />
+              </g>
+              <line x1="94" y1="64" x2="174" y2="64" stroke="#d8c3a5" stroke-width="2.5" />
+              <!-- Carrete derecho -->
+              <g class="carrete-girando carrete-pausado" id="carrete-der">
+                <circle cx="192" cy="43" r="16" fill="#5b3a29" stroke="#d8c3a5" stroke-width="2.5" />
+                <circle cx="192" cy="43" r="7" fill="#fbf7f0" />
+                <line x1="192" y1="27" x2="192" y2="36" stroke="#fbf7f0" stroke-width="2.5" />
+                <line x1="192" y1="50" x2="192" y2="59" stroke="#fbf7f0" stroke-width="2.5" />
+                <line x1="176" y1="43" x2="185" y2="43" stroke="#fbf7f0" stroke-width="2.5" />
+                <line x1="199" y1="43" x2="208" y2="43" stroke="#fbf7f0" stroke-width="2.5" />
+              </g>
+            </svg>
+            <div class="ecualizador" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+        </div>
+
+        <audio id="reproductor-audio" preload="metadata"></audio>
+
+        <div class="barra-progreso-wrap">
+          <div class="barra-progreso" id="barra-progreso">
+            <div class="barra-progreso-relleno" id="barra-progreso-relleno"></div>
+          </div>
+          <span id="tiempo-tema" style="font-size:0.88rem;color:#62574c;min-width:86px;text-align:right;">0:00 / 0:00</span>
+        </div>
+
+        <div class="controles-cassette">
+          <button class="btn-play" id="btn-play-tema" type="button">▶ Reproducir</button>
+        </div>
+
+        <div class="lista-temas" id="lista-temas"></div>
+      </div>
+
+      <aside class="tarjeta-papel washi-tape nota-card">
+        <div>
+          <div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.12em;color:#627558;font-weight:700;">Notita del tema</div>
+          <p id="nota-tema" class="font-mano nota-texto"></p>
+        </div>
+        <div style="font-size:0.88rem;color:#7a6d5f;">Cambia automáticamente con la canción que elijas.</div>
+      </aside>
+    </section>
+
+    <section class="tarjeta-papel seccion-flores">
+      <div class="bouquet-sway">
+        <svg viewBox="0 0 300 320" width="100%" height="auto" aria-label="Jarrón con girasoles">
+          <path d="M150 230 Q110 165 82 105" stroke="#5b7a4c" stroke-width="8" fill="none" stroke-linecap="round" />
+          <path d="M150 230 Q150 155 150 72" stroke="#4f6d41" stroke-width="9" fill="none" stroke-linecap="round" />
+          <path d="M150 230 Q192 165 218 112" stroke="#5b7a4c" stroke-width="8" fill="none" stroke-linecap="round" />
+          <ellipse cx="96" cy="175" rx="26" ry="11" transform="rotate(-28 96 175)" fill="#6d8f5b" />
+          <ellipse cx="204" cy="170" rx="26" ry="11" transform="rotate(28 204 170)" fill="#6d8f5b" />
+
+          <g transform="translate(82,102)">
+            <g fill="#ebb328">
+              <ellipse cx="0" cy="-26" rx="8" ry="18" />
+              <ellipse cx="0" cy="26" rx="8" ry="18" />
+              <ellipse cx="-26" cy="0" rx="18" ry="8" />
+              <ellipse cx="26" cy="0" rx="18" ry="8" />
+              <ellipse cx="-18" cy="-18" rx="8" ry="17" transform="rotate(-45)" />
+              <ellipse cx="18" cy="18" rx="8" ry="17" transform="rotate(-45)" />
+              <ellipse cx="18" cy="-18" rx="8" ry="17" transform="rotate(45)" />
+              <ellipse cx="-18" cy="18" rx="8" ry="17" transform="rotate(45)" />
+            </g>
+            <circle cx="0" cy="0" r="15" fill="#4e321d" />
+          </g>
+
+          <g transform="translate(150,70)">
+            <g fill="#f2be32">
+              <ellipse cx="0" cy="-32" rx="9.5" ry="21" />
+              <ellipse cx="0" cy="32" rx="9.5" ry="21" />
+              <ellipse cx="-32" cy="0" rx="21" ry="9.5" />
+              <ellipse cx="32" cy="0" rx="21" ry="9.5" />
+              <ellipse cx="-22" cy="-22" rx="9.5" ry="20" transform="rotate(-45)" />
+              <ellipse cx="22" cy="22" rx="9.5" ry="20" transform="rotate(-45)" />
+              <ellipse cx="22" cy="-22" rx="9.5" ry="20" transform="rotate(45)" />
+              <ellipse cx="-22" cy="22" rx="9.5" ry="20" transform="rotate(45)" />
+            </g>
+            <circle cx="0" cy="0" r="18" fill="#452b18" />
+          </g>
+
+          <g transform="translate(218,110)">
+            <g fill="#ebb328">
+              <ellipse cx="0" cy="-25" rx="8" ry="17" />
+              <ellipse cx="0" cy="25" rx="8" ry="17" />
+              <ellipse cx="-25" cy="0" rx="17" ry="8" />
+              <ellipse cx="25" cy="0" rx="17" ry="8" />
+              <ellipse cx="-17" cy="-17" rx="8" ry="16" transform="rotate(-45)" />
+              <ellipse cx="17" cy="17" rx="8" ry="16" transform="rotate(-45)" />
+              <ellipse cx="17" cy="-17" rx="8" ry="16" transform="rotate(45)" />
+              <ellipse cx="-17" cy="17" rx="8" ry="16" transform="rotate(45)" />
+            </g>
+            <circle cx="0" cy="0" r="14" fill="#4e321d" />
+          </g>
+
+          <path d="M104 212 Q150 200 196 212 L212 292 Q150 306 88 292 Z" fill="#efe6d8" stroke="#b9a892" stroke-width="3" />
+          <ellipse cx="150" cy="212" rx="46" ry="10" fill="#dfd3c0" stroke="#b9a892" stroke-width="2.5" />
+        </svg>
+      </div>
+      <div>
+        <p class="font-mano frase-girasol">Los girasoles solo viven si hay sol.. Y yo solo vivo si estas vos..</p>
+      </div>
+    </section>
+
+    <section class="album-seccion">
+      <div class="album-cabecera">
+        <h2 class="font-serif-elegante" style="margin:0;font-size:2.1rem;">Nuestro Álbum</h2>
+        <div>
+          <input type="file" id="input-fotos-multiples" accept="image/*" multiple hidden />
+          <input type="file" id="input-foto-unica" accept="image/*" hidden />
+          <button class="btn-subir" id="btn-cargar-fotos" type="button">Cargar / reemplazar fotos</button>
+        </div>
+      </div>
+      <div class="grilla-album" id="grilla-album"></div>
+    </section>
+  </main>
+
+  <script>
+    const TEMAS = [
+      {
+        titulo: "Party in the U.S.A.",
+        artista: "Miley Cyrus",
+        src: "Miley Cyrus Party In The U.S.A.mp3",
+        nota: "este tema me acuerdo verte bailar en mi pieza re contenta re hermosa re linda radiendo un aura hermosa que me alegra hasta el alma"
+      },
+      {
+        titulo: "Superpowers",
+        artista: "Daniel Caesar",
+        src: "Daniel Caesar Superpowers Official Audio.mp3",
+        nota: "este fue el primer tema original q te dedique en toda la relacion.. espero q lo recuerdes con cariño mi amor te amo"
+      },
+      {
+        titulo: "A la vez",
+        artista: "Conociendo Rusia",
+        src: "Conociendo Rusia A la vez Vídeo oficial.mp3",
+        nota: "este tema me lo dedicaste vos un dia q volvia de tu casa en bici despues del colegio.. es hermoso muchas gracias por ser asi de linda siempre loca"
+      },
+      {
+        titulo: "Extraño",
+        artista: "Miranda!",
+        src: "MIRANDA EXTRAÑO Video Oficial.mp3",
+        nota: "este tema me lo hiciste escuchar como 202030 veces pq te ponia de buen humor JAJSAJ le tengo un cariño bastante especial a este tema te amo ;3"
+      }
+    ];
+
+    const FOTOS_ARCHIVOS = [
+      "hermosa.JPEG",
+      "mi amor.JPEG",
+      "IMG_1379.JPEG",
+      "IMG_1526.JPEG",
+      "lindaaa.JPEG",
+      "IMG_2596.JPEG",
+      "IMG_2884.JPEG",
+      "IMG_3349.JPEG",
+      "IMG_3109.JPEG",
+      "IMG_3141.JPEG"
+    ];
+
+    const STORAGE_KEY = "album_fotos_v2";
+    let fotosGuardadas = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    let indiceActual = 0;
+    let slotAEditar = null;
+
+    let audioCtx = null;
+    let ambienteActivo = false;
+    let ambienteIntervalo = null;
+    let ambienteGain = null;
+
+    function iniciarAmbiente() {
+      if (ambienteActivo) return;
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      ambienteGain = audioCtx.createGain();
+      ambienteGain.gain.value = 0.04;
+      ambienteGain.connect(audioCtx.destination);
+
+      const notas = [261.63, 329.63, 392.00, 493.88, 392.00, 329.63];
+      let paso = 0;
+      const tocarNota = () => {
+        if (!ambienteActivo || audio.paused === false) return;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = notas[paso % notas.length];
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 2.4);
+        osc.connect(g);
+        g.connect(ambienteGain);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.5);
+        paso++;
+      };
+      ambienteActivo = true;
+      tocarNota();
+      ambienteIntervalo = setInterval(tocarNota, 2200);
+      actualizarEstadoAmbiente();
+    }
+
+    function pausarAmbiente() {
+      ambienteActivo = false;
+      clearInterval(ambienteIntervalo);
+      actualizarEstadoAmbiente();
+    }
+
+    function actualizarEstadoAmbiente() {
+      const btn = document.getElementById("btn-ambiente");
+      const estado = document.getElementById("estado-ambiente");
+      if (!audio.paused) {
+        btn.textContent = "En pausa";
+        estado.textContent = "Pausada por tu canción";
+      } else if (ambienteActivo) {
+        btn.textContent = "Pausar";
+        estado.textContent = "Sonando";
+      } else {
+        btn.textContent = "Activar";
+        estado.textContent = "Pausada";
+      }
+    }
+
+    function lanzarFlores(cantidad = 55) {
+      const emojis = ["🌻", "🌼", "🌸", "🌷", "✨"];
+      for (let i = 0; i < cantidad; i++) {
+        const el = document.createElement("div");
+        el.className = "flor-lluvia";
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.fontSize = (20 + Math.random() * 20) + "px";
+        el.style.setProperty("--dur", (4.5 + Math.random() * 4.5) + "s");
+        el.style.setProperty("--delay", (Math.random() * 1.4) + "s");
+        el.style.setProperty("--dx", (-40 + Math.random() * 80) + "px");
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 10500);
+      }
+    }
+
+    const audio = document.getElementById("reproductor-audio");
+    const btnPlay = document.getElementById("btn-play-tema");
+    const listaTemasEl = document.getElementById("lista-temas");
+    const cassetteCuerpo = document.getElementById("cassette-cuerpo");
+    const cintaIzq = document.getElementById("cinta-izq");
+    const cintaDer = document.getElementById("cinta-der");
+    const barraRelleno = document.getElementById("barra-progreso-relleno");
+    const barraProgreso = document.getElementById("barra-progreso");
+
+    function renderListaTemas() {
+      listaTemasEl.innerHTML = "";
+      TEMAS.forEach((t, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tema-btn" + (i === indiceActual ? " activo" : "");
+        btn.innerHTML = `<strong>${i + 1}. ${t.titulo}</strong><small>${t.artista}</small>`;
+        btn.addEventListener("click", () => seleccionarTema(i, true));
+        listaTemasEl.appendChild(btn);
+      });
+    }
+
+    function seleccionarTema(i, reproducir = false) {
+      indiceActual = i;
+      const t = TEMAS[i];
+      document.getElementById("titulo-tema").textContent = t.titulo;
+      document.getElementById("artista-tema").textContent = t.artista;
+      document.getElementById("nota-tema").textContent = t.nota;
+      audio.src = encodeURI(t.src);
+      barraRelleno.style.width = "0%";
+      actualizarCinta(0);
+      renderListaTemas();
+      if (reproducir) {
+        audio.play().catch(() => {});
+      }
+    }
+
+    function actualizarCinta(ratio) {
+      const rIzq = 31 - ratio * 13;
+      const rDer = 18 + ratio * 13;
+      cintaIzq.setAttribute("r", rIzq.toFixed(1));
+      cintaDer.setAttribute("r", rDer.toFixed(1));
+    }
+
+    function setCarretesGirando(girando) {
+      document.getElementById("carrete-izq").classList.toggle("carrete-pausado", !girando);
+      document.getElementById("carrete-der").classList.toggle("carrete-pausado", !girando);
+      cassetteCuerpo.classList.toggle("cassette-sonando", girando);
+      btnPlay.textContent = girando ? "❚❚ Pausar" : "▶ Reproducir";
+      actualizarEstadoAmbiente();
+    }
+
+    btnPlay.addEventListener("click", () => {
+      if (audio.paused) audio.play().catch(() => {});
+      else audio.pause();
+    });
+
+    barraProgreso.addEventListener("click", (e) => {
+      if (!isFinite(audio.duration) || audio.duration <= 0) return;
+      const rect = barraProgreso.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+      audio.currentTime = ratio * audio.duration;
+    });
+
+    audio.addEventListener("play", () => {
+      pausarAmbiente();
+      setCarretesGirando(true);
+    });
+
+    audio.addEventListener("pause", () => {
+      setCarretesGirando(false);
+    });
+
+    audio.addEventListener("ended", () => {
+      const siguiente = (indiceActual + 1) % TEMAS.length;
+      seleccionarTema(siguiente, true);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      const fmt = (s) => {
+        if (!isFinite(s)) return "0:00";
+        const m = Math.floor(s / 60);
+        const r = Math.floor(s % 60).toString().padStart(2, "0");
+        return `${m}:${r}`;
+      };
+      document.getElementById("tiempo-tema").textContent = `${fmt(audio.currentTime)} / ${fmt(audio.duration)}`;
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        const ratio = audio.currentTime / audio.duration;
+        barraRelleno.style.width = (ratio * 100).toFixed(1) + "%";
+        actualizarCinta(ratio);
+      }
+    });
+
+    const grillaAlbum = document.getElementById("grilla-album");
+
+    function renderAlbum() {
+      grillaAlbum.innerHTML = "";
+      FOTOS_ARCHIVOS.forEach((archivo, idx) => {
+        const card = document.createElement("article");
+        card.className = "polaroid";
+        const rot = ((idx % 2 === 0 ? -1 : 1) * (1.2 + (idx % 3) * 0.7)).toFixed(1);
+        card.style.transform = `rotate(${rot}deg)`;
+
+        const src = fotosGuardadas[idx] || encodeURI(archivo);
+        card.innerHTML = `
+          <div class="polaroid-marco">
+            <img src="${src}" alt="Foto ${idx + 1}" />
+          </div>
+          <div class="polaroid-teamo">TE AMO TE AMO TE AMO TE AMO</div>
+        `;
+
+        const img = card.querySelector("img");
+        img.addEventListener("error", () => {
+          img.style.display = "none";
+          card.querySelector(".polaroid-marco").innerHTML = `<span style="font-size:0.8rem;color:#7a6d5f;padding:12px;text-align:center;">Tocá para poner<br>${archivo}</span>`;
+        });
+
+        card.addEventListener("click", () => {
+          slotAEditar = idx;
+          document.getElementById("input-foto-unica").click();
+        });
+
+        grillaAlbum.appendChild(card);
+      });
+    }
+
+    document.getElementById("btn-cargar-fotos").addEventListener("click", () => {
+      document.getElementById("input-fotos-multiples").click();
+    });
+
+    document.getElementById("input-fotos-multiples").addEventListener("change", (e) => {
+      const archivos = Array.from(e.target.files || []).slice(0, 10);
+      archivos.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          fotosGuardadas[idx] = reader.result;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(fotosGuardadas));
+          renderAlbum();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    document.getElementById("input-foto-unica").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || slotAEditar === null) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        fotosGuardadas[slotAEditar] = reader.result;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(fotosGuardadas));
+        renderAlbum();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("btn-ambiente").addEventListener("click", () => {
+      if (ambienteActivo) pausarAmbiente();
+      else iniciarAmbiente();
+    });
+
+    document.getElementById("btn-abrir-sobre").addEventListener("click", () => {
+      document.getElementById("intro-sobre").classList.add("oculto");
+      lanzarFlores(55);
+      iniciarAmbiente();
+    });
+
+    seleccionarTema(0, false);
+    renderAlbum();
+  </script>
+</body>
+</html>
